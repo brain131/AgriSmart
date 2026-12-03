@@ -7,9 +7,9 @@ function Navbar() {
 
   const navLinks = [
     { label: 'Home', to: '/', mobileOnly: false },
-    { label: 'Crop guide', href: '#diagnostics', mobileOnly: false },
-    { label: 'Weather', href: '#metrics', mobileOnly: false },
-    { label: 'Dashboard', href: '#cta', mobileOnly: false },
+    { label: 'Crop guide', to: '/CropGuides', mobileOnly: false },
+    { label: 'Weather', href: '/Weather', mobileOnly: false },
+    { label: 'Dashboard', href: '/Dashboard', mobileOnly: false },
   ]
 
   return (
