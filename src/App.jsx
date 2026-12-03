@@ -3,7 +3,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import Home from './pages/Home'
-
+import CropGuides from './pages/CropGuides'
 function App() {
   return (
     <BrowserRouter>
@@ -12,6 +12,7 @@ function App() {
         <main className="w-full flex-1">
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/CropGuides" element={<CropGuides />} />
           </Routes>
         </main>
         <Footer />
