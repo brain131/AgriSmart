@@ -4,6 +4,7 @@ import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import Home from './pages/Home'
 import CropGuides from './pages/CropGuides'
+import Weather from './pages/Weather'
 function App() {
   return (
     <BrowserRouter>
@@ -13,6 +14,7 @@ function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/CropGuides" element={<CropGuides />} />
+            <Route path="/Weather" element={<Weather />} />
           </Routes>
         </main>
         <Footer />
