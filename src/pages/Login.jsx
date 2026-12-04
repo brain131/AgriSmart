@@ -69,35 +69,7 @@ function Login() {
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-4">
-                {/* Account Role */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <label
-                      htmlFor="account-role"
-                      className="text-[11px] font-bold text-slate-700"
-                    >
-                      Account Role
-                    </label>
-                    <span className="px-2 py-0.5 rounded-full bg-[#dcfce7] text-[#157f3d] text-[10px] font-semibold">
-                      Field Operator
-                    </span>
-                  </div>
-
-                  <div className="relative">
-                    <IdCard className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <select
-                      id="account-role"
-                      value={role}
-                      onChange={(e) => setRole(e.target.value)}
-                      className="w-full appearance-none pl-10 pr-9 py-2.5 rounded-xl bg-[#eef9ee] border border-emerald-900/10 text-xs sm:text-sm font-medium text-slate-800 outline-none focus:border-[#157f3d] cursor-pointer"
-                    >
-                      <option value="Farmer">Farmer</option>
-                      <option value="Agronomist">Agronomist</option>
-                      <option value="Farm Manager">Farm Manager</option>
-                    </select>
-                    <ChevronDown className="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  </div>
-                </div>
+            
 
                 {/* Email */}
                 <div className="space-y-1.5">
