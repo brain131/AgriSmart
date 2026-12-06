@@ -29,7 +29,7 @@ const CROP_CATEGORIES = [
 ]
 
 
-function FarmerDashboard() {
+function FarmerDashboard({user}) {
   const [profile, setProfile] = useState(null)
   const [issueTitle, setIssueTitle] = useState('')
   const [farmLocation, setFarmLocation] = useState('')
