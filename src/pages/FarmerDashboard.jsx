@@ -406,6 +406,14 @@ const [farmerName, setFarmerName] = useState('')
                     </p>
                     <p className="text-xs text-slate-600">{ticket.description}</p>
                     <p className="text-[11px] text-slate-400">{ticket.location}</p>
+                    {ticket.agronomyReply && (
+                      <div className="mt-2 p-2.5 rounded-lg bg-[#eaf8ea] border border-emerald-900/10 text-xs text-slate-800">
+                        <span className="font-bold text-[#157f3d]">
+                          Agronomist Advice{ticket.respondedBy ? ` (${ticket.respondedBy})` : ''}:{' '}
+                        </span>
+                        <span>{ticket.agronomyReply}</span>
+                      </div>
+                    )}
                   </div>
 
                   <span
