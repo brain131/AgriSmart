@@ -9,7 +9,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import IMG from '../assets/Login.jpeg'
-
+import { loginUser, getErrorMessage } from '../firebase'
 
 function Login() {
   const [email, setEmail] = useState('')
