@@ -11,7 +11,8 @@ import {
   MessageSquare,
   Play,
 } from 'lucide-react'
-
+import { Link } from 'react-router-dom'
+import { cropGuides } from '../data/cropGuides'
 import avocadoImg from '../assets/avocado.jpeg'
 import beansImg from '../assets/beans.jpeg'
 import maizeImg from '../assets/maize.jpeg'
@@ -237,13 +238,13 @@ function CropGuides() {
                         <span>{crop.metricText}</span>
                       </span>
 
-                      <a
-                        href="#ai-assistant"
-                        className="inline-flex items-center gap-1 font-bold text-[#157f3d] hover:text-[#116932] transition-colors"
-                      >
-                        <span>View Guide</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </a>
+                     <Link
+  to={`/CropGuides/${crop.id}`}
+  className="inline-flex items-center gap-1 font-bold text-[#157f3d] hover:text-[#116932] transition-colors"
+>
+  <span>View Guide</span>
+  <ArrowRight className="w-3.5 h-3.5" />
+</Link>
                     </div>
                   </article>
                 )
