@@ -225,13 +225,12 @@ function Home() {
             </p>
 
             <div className="pt-1 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
-              <link to
-                href="#top"
+              <Link to="/Register"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-md bg-white text-[#14532d] hover:bg-emerald-50 text-xs font-bold shadow-xs transition-colors"
               >
                 <span>Create Your Free Account</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </link>
+              </Link>
 
             </div>
 
