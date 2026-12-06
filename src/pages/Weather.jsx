@@ -71,7 +71,79 @@ function getFarmingAdvisory(days = []) {
 }
 
 function Weather() {
-  
+   const [city, setCity] = useState('Nairobi, Kenya')
+  const [range, setRange] = useState('current') // 'current' | 'week' | 'month'
+  const [weather, setWeather] = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  const API_KEY =
+    import.meta.env.VITE_VISUAL_CROSSING_API_KEY ||
+    import.meta.env.VITE_WEATHER_API_KEY
+
+  const fetchWeather = async (e) => {
+    e.preventDefault()
+
+    const query = city.trim()
+    if (!query) {
+      setError('Please enter a city')
+      return
+    }
+
+    if (!API_KEY) {
+      setError('Missing Visual Crossing API key in .env')
+      return
+    }
+
+    setLoading(true)
+    setError('')
+
+    const dateSegment = range === 'month' ? '/next30days' : ''
+
+    try {
+      const url = `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${encodeURIComponent(
+        query
+      )}${dateSegment}?unitGroup=metric&include=days,current&key=${encodeURIComponent(
+        API_KEY
+      )}&contentType=json`
+
+      const response = await fetch(url)
+
+      if (!response.ok) {
+        const message = await response.text()
+        throw new Error(message || 'Unable to fetch weather')
+      }
+
+      const data = await response.json()
+      setWeather(data)
+    } catch (err) {
+      setError(err.message || 'Unable to fetch weather')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const current = weather?.currentConditions
+  const allDays = weather?.days || []
+  const advisory = getFarmingAdvisory(allDays)
+
+  const forecastDays =
+    range === 'week'
+      ? allDays.slice(0, 7)
+      : range === 'month'
+        ? allDays.slice(0, 30)
+        : []
+
+  const displayedLocation = weather?.resolvedAddress || city.trim() || 'Nairobi, Kenya'
+  const displayedTemp =
+    current?.temp !== undefined ? `${Math.round(current.temp)}°C` : '24°C'
+  const displayedCondition = current?.conditions || 'Partly Cloudy'
+  const displayedHumidity =
+    current?.humidity !== undefined ? `${Math.round(current.humidity)}%` : '68%'
+  const displayedWind =
+    current?.windspeed !== undefined
+      ? `${Math.round(current.windspeed)} km/h`
+      : '14 km/h'
   return (
    <div className="w-full bg-[#eef9ee] text-slate-900">
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-8 sm:py-10 lg:py-12 flex items-center justify-center">
