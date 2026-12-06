@@ -1,8 +1,6 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import {
   ArrowRight,
-  ChevronDown,
-  IdCard,
   Mountain,
   Lock,
   Eye,
@@ -14,20 +12,34 @@ import IMG from '../assets/Login.jpeg'
 
 
 function Login() {
-  const [role, setRole] = useState('Farmer')
-  const [email, setEmail] = useState('smartfarm45@gmail.com')
-  const [password, setPassword] = useState('******')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [rememberWorkstation, setRememberWorkstation] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
   const [statusMessage, setStatusMessage] = useState('')
+  const [isError, setIsError] = useState(false)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
+    setStatusMessage('')
+    setIsError(false)
+
     if (!email.trim() || !password.trim()) {
+      setIsError(true)
       setStatusMessage('Please enter both your email and password.')
       return
     }
-    setStatusMessage(`Signed in as ${role} (${email.trim()}).`)
+
+    setSubmitting(true)
+    try {
+      await loginUser(email.trim(), password)
+      // App.jsx listens to auth + role and redirects to the matching dashboard
+    } catch (err) {
+      setIsError(true)
+      setStatusMessage(getErrorMessage(err))
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -35,26 +47,26 @@ function Login() {
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-10 py-4 sm:py-6 lg:py-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch">
           {/* Left / Top Hero Banner Card */}
-       <section className="lg:col-span-7 relative overflow-hidden rounded-2xl bg-[#193824] text-white min-h-[260px] sm:min-h-[320px] lg:min-h-[560px] flex flex-col justify-between p-6 sm:p-8 lg:p-11 shadow-sm">
-  <img
-    src={IMG}
-    alt="Aerial view of irrigated agricultural field rows"
-    className="absolute inset-0 w-full h-full object-cover contrast-105 pointer-events-none"
-  />
-  <div
-    aria-hidden="true"
-    className="absolute inset-0 bg-gradient-to-b from-[#173522]/60 via-[#183823]/40 to-[#122b1b]/80 pointer-events-none"
-  />
+          <section className="lg:col-span-7 relative overflow-hidden rounded-2xl bg-[#193824] text-white min-h-[260px] sm:min-h-[320px] lg:min-h-[560px] flex flex-col justify-between p-6 sm:p-8 lg:p-11 shadow-sm">
+            <img
+              src={IMG}
+              alt="Aerial view of irrigated agricultural field rows"
+              className="absolute inset-0 w-full h-full object-cover contrast-105 pointer-events-none"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-b from-[#173522]/60 via-[#183823]/40 to-[#122b1b]/80 pointer-events-none"
+            />
 
-  <div className="relative z-10 max-w-lg space-y-3 pt-10 lg:pt-0">
-    <h1 className="text-2xl sm:text-3xl lg:text-[42px] font-extrabold tracking-tight leading-[1.12] text-white">
-      Autonomous Precision Agriculture at Scale
-    </h1>
-    <p className="text-xs sm:text-sm leading-relaxed text-emerald-50/90 max-w-md">
-      Empowering 45,000+ growers across 35 countries with real-time sensor meshes, predictive microclimate alerts, and AI-driven yield optimization.
-    </p>
-  </div>
-</section>
+            <div className="relative z-10 max-w-lg space-y-3 pt-10 lg:pt-0">
+              <h1 className="text-2xl sm:text-3xl lg:text-[42px] font-extrabold tracking-tight leading-[1.12] text-white">
+                Autonomous Precision Agriculture at Scale
+              </h1>
+              <p className="text-xs sm:text-sm leading-relaxed text-emerald-50/90 max-w-md">
+                Empowering 45,000+ growers across 35 countries with real-time sensor meshes, predictive microclimate alerts, and AI-driven yield optimization.
+              </p>
+            </div>
+          </section>
 
           {/* Right / Bottom Sign-In Form Card */}
           <section className="lg:col-span-5 bg-white rounded-2xl border border-emerald-900/10 p-6 sm:p-8 lg:p-10 flex flex-col justify-center shadow-sm">
@@ -69,8 +81,6 @@ function Login() {
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-4">
-            
-
                 {/* Email */}
                 <div className="space-y-1.5">
                   <label
@@ -87,6 +97,7 @@ function Login() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="operator@greenvalleyfarms.com"
+                      required
                       className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#eef9ee] border border-emerald-900/10 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#157f3d]"
                     />
                   </div>
@@ -105,6 +116,7 @@ function Login() {
                       href="#forgot-password"
                       onClick={(e) => {
                         e.preventDefault()
+                        setIsError(false)
                         setStatusMessage('Password reset instructions sent to your farm email.')
                       }}
                       className="text-[11px] font-semibold text-[#157f3d] hover:text-[#116932]"
@@ -120,8 +132,10 @@ function Login() {
                       type={showPassword ? 'text' : 'password'}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Enter your password"
                       aria-label="Password"
-                      className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#eef9ee] border border-emerald-900/10 text-xs sm:text-sm text-slate-800 outline-none focus:border-[#157f3d]"
+                      required
+                      className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[#eef9ee] border border-emerald-900/10 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#157f3d]"
                     />
                     <button
                       type="button"
@@ -163,15 +177,20 @@ function Login() {
                 {/* Submit Button */}
                 <button
                   type="submit"
-                  className="w-full py-3 px-4 rounded-xl bg-[#0b662e] hover:bg-[#085224] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
+                  disabled={submitting}
+                  className="w-full py-3 px-4 rounded-xl bg-[#0b662e] hover:bg-[#085224] disabled:opacity-60 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
                 >
-                  <span>Login</span>
+                  <span>{submitting ? 'Signing in...' : 'Login'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </form>
 
               {statusMessage && (
-                <p className="text-xs font-medium text-[#0d6e32] text-center">
+                <p
+                  className={`text-xs font-medium text-center ${
+                    isError ? 'text-red-600' : 'text-[#0d6e32]'
+                  }`}
+                >
                   {statusMessage}
                 </p>
               )}
