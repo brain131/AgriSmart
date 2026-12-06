@@ -12,7 +12,7 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import FarmerDashboard from './pages/FarmerDashboard'
 import SupportDashboard from './pages/SupportDashboard'
-
+import CropGuideDetail from './pages/CropGuideDetail'
 const ROLES = ['farmer', 'agronomist']
 
 function App() {
@@ -107,6 +107,8 @@ function App() {
             />
 
             <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="/CropGuides" element={<CropGuides />} />
+            <Route path="/CropGuides/:cropId" element={<CropGuideDetail />} />
           </Routes>
         </main>
         <Footer />
