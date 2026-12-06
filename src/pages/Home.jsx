@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import farmImg from '../assets/farm.jpg'
 import diagonise from '../assets/diagonise.jpg'
+import { Link } from 'react-router-dom'
 function Home() {
   const diagnosticSteps = [
     {
@@ -224,21 +225,14 @@ function Home() {
             </p>
 
             <div className="pt-1 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
-              <a
+              <link to
                 href="#top"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-md bg-white text-[#14532d] hover:bg-emerald-50 text-xs font-bold shadow-xs transition-colors"
               >
                 <span>Create Your Free Account</span>
                 <ArrowRight className="w-3.5 h-3.5" />
-              </a>
+              </link>
 
-              <a
-                href="#diagnostics"
-                className="w-full sm:w-auto inline-flex items-center justify-center sm:justify-start gap-1.5 px-4 py-2.5 sm:px-0 sm:py-0 rounded-md border border-white/25 sm:border-0 text-xs font-semibold text-white/95 hover:text-white transition-colors"
-              >
-                <Calendar className="w-3.5 h-3.5 lg:hidden" />
-               
-              </a>
             </div>
 
           
