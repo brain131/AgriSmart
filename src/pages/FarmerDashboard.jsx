@@ -27,7 +27,7 @@ const CROP_CATEGORIES = [
   'Avocado',
   'Bulb Onions',
 ]
-
+import AgronomyChat from './AgronomyChat'
 
 function FarmerDashboard({user}) {
   const [profile, setProfile] = useState(null)
@@ -334,46 +334,8 @@ const [farmerName, setFarmerName] = useState('')
 
         {/* Ask AgriSmart AI Card */}
         <section className="bg-white rounded-xl border border-emerald-900/10 p-5 sm:p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)] space-y-4">
-          <div className="flex items-start gap-2.5">
-            <span className="w-7 h-7 rounded-md bg-[#e6f5ea] text-[#157f3d] flex items-center justify-center shrink-0 mt-0.5">
-              <Bot className="w-4 h-4" />
-            </span>
-            <div>
-              <h2 className="text-base font-bold text-slate-900 leading-snug">
-                Ask AgriSmart AI
-              </h2>
-              <p className="text-xs text-slate-500">
-                Ask anything about farming, pests, soil, or irrigation
-              </p>
-            </div>
-          </div>
+              <AgronomyChat/>
 
-          <form
-            onSubmit={handleAiSubmit}
-            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
-          >
-            <input
-              type="text"
-              value={aiQuestion}
-              onChange={(e) => setAiQuestion(e.target.value)}
-              placeholder="Ask a farming question..."
-              aria-label="Ask a farming question"
-              className="flex-1 px-3.5 py-2.5 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#157f3d]"
-            />
-            <button
-              type="submit"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#0d6e32] hover:bg-[#095626] text-white text-xs font-semibold shrink-0 transition-colors cursor-pointer"
-            >
-              <span>Send</span>
-              <Send className="w-3.5 h-3.5" />
-            </button>
-          </form>
-
-          {aiAnswer && (
-            <div className="p-3.5 rounded-lg bg-[#eaf8ea] border border-emerald-900/10 text-xs text-slate-800 leading-relaxed">
-              {aiAnswer}
-            </div>
-          )}
         </section>
 
         {/* Live Submitted Tickets */}
@@ -436,6 +398,7 @@ const [farmerName, setFarmerName] = useState('')
           )}
         </section>
       </div>
+
     </div>
   )
 }
