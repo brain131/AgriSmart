@@ -22,7 +22,115 @@ import {
   watchTickets,
 } from '../firebase'
 
-function SupportDashboard() {
+function SupportDashboard({user}) {
+   const [profile, setProfile] = useState(null)
+  const [tickets, setTickets] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [repliesDraft, setRepliesDraft] = useState({})
+  const [savingId, setSavingId] = useState('')
+  const [notice, setNotice] = useState('')
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (!user?.uid) return
+    getUserProfile(user.uid)
+      .then((data) => {
+        if (data) setProfile(data)
+      })
+      .catch((err) => console.error(err))
+  }, [user?.uid])
+
+  useEffect(() => {
+    const unsubscribe = watchTickets((items) => {
+      setTickets(items)
+      setRepliesDraft((prev) => {
+        const next = { ...prev }
+        items.forEach((ticket) => {
+          if (next[ticket.id] === undefined) {
+            next[ticket.id] = ticket.agronomyReply || ''
+          }
+        })
+        return next
+      })
+      setLoading(false)
+    })
+    return unsubscribe
+  }, [])
+
+  const displayName =
+    profile?.fullName?.trim() ||
+    user?.email?.split('@')[0] ||
+    'Agronomist'
+
+  const filteredTickets = tickets.filter((ticket) => {
+    if (statusFilter === 'all') return true
+    return (ticket.status || 'open') === statusFilter
+  })
+
+  const openCount = tickets.filter((t) => (t.status || 'open') === 'open').length
+  const resolvedCount = tickets.filter((t) => t.status === 'resolved').length
+
+  const handleSaveReply = async (ticket) => {
+    setNotice('')
+    setError('')
+    setSavingId(ticket.id)
+    try {
+      const replyText = (repliesDraft[ticket.id] ?? '').trim()
+      await updateTicket(ticket.id, {
+        agronomyReply: replyText,
+        respondedBy: displayName,
+        status: 'resolved',
+      })
+      setNotice(`Saved response and marked "${ticket.title}" as resolved.`)
+    } catch (err) {
+      setError(err?.message || 'Could not update ticket.')
+    } finally {
+      setSavingId('')
+    }
+  }
+
+  const handleToggleStatus = async (ticket) => {
+    setNotice('')
+    setError('')
+    setSavingId(ticket.id)
+    const nextStatus = ticket.status === 'resolved' ? 'open' : 'resolved'
+    try {
+      await updateTicket(ticket.id, {
+        status: nextStatus,
+        respondedBy: displayName,
+      })
+      setNotice(`Ticket "${ticket.title}" marked as ${nextStatus}.`)
+    } catch (err) {
+      setError(err?.message || 'Could not update status.')
+    } finally {
+      setSavingId('')
+    }
+  }
+
+  const handleDeleteTicket = async (ticket) => {
+    setNotice('')
+    setError('')
+    setSavingId(ticket.id)
+    try {
+      await deleteTicket(ticket.id)
+      setNotice(`Deleted ticket "${ticket.title}".`)
+    } catch (err) {
+      setError(err?.message || 'Could not delete ticket.')
+    } finally {
+      setSavingId('')
+    }
+  }
+
+  const handleLogout = async () => {
+    try {
+      await logoutUser()
+    } catch (err) {
+      console.error('Logout failed:', err)
+    }
+  }
+
+
   return (
    <div className="w-full min-h-[calc(100vh-4rem)] bg-[#eaf8ea] text-slate-900 flex flex-col lg:flex-row">
       {/* Left Portal Sidebar (matches FarmerDashboard) */}
