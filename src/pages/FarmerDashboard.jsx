@@ -19,6 +19,16 @@ import {
   logoutUser,
   watchTickets,
 } from '../firebase'
+const CROP_CATEGORIES = [
+  'Maize',
+  'Tomatoes',
+  'Beans',
+  'Potatoes',
+  'Avocado',
+  'Bulb Onions',
+]
+
+
 function FarmerDashboard() {
   const [profile, setProfile] = useState(null)
   const [issueTitle, setIssueTitle] = useState('')
