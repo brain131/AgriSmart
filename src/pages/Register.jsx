@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -14,35 +14,84 @@ import {
   Circle,
   Check,
 } from 'lucide-react'
-import IMG from '../assets/Login.jpeg'
 
+import IMG from '../assets/Login.jpeg'
+import { registerUser, saveUserProfile } from '../firebase'
 
 function Register() {
-  const [role, setRole] = useState('Farmer')
+  const [role, setRole] = useState('farmer')
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
-  const [password, setPassword] = useState('••••••••••••••')
-  const [confirmPassword, setConfirmPassword] = useState('••••••••••••••')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [agreed, setAgreed] = useState(true)
   const [statusMessage, setStatusMessage] = useState('')
+  const [isError, setIsError] = useState(false)
+  const [loading, setLoading] = useState(false)
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
+    setStatusMessage('')
+    setIsError(false)
 
     if (!agreed) {
-      setStatusMessage('Please accept the Terms of Service, Privacy Policy, and Farm Data Sharing Protocols.')
+      setIsError(true)
+      setStatusMessage('Please accept the terms and conditions.')
       return
     }
 
-    if (!fullName.trim() || !email.trim()) {
-      setStatusMessage('Please enter your name and email address.')
+    if (!fullName.trim() || !email.trim() || !phone.trim()) {
+      setIsError(true)
+      setStatusMessage('Please complete all required fields.')
       return
     }
 
-    setStatusMessage(`Account created for ${fullName.trim()} (${role}).`)
+    if (password.length < 6) {
+      setIsError(true)
+      setStatusMessage('Password must contain at least 6 characters.')
+      return
+    }
+
+    if (password !== confirmPassword) {
+      setIsError(true)
+      setStatusMessage('Passwords do not match.')
+      return
+    }
+
+    setLoading(true)
+
+    try {
+      const userCredential = await registerUser(email.trim(), password)
+      const user = userCredential.user
+
+      await saveUserProfile(user.uid, {
+        fullName: fullName.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        role, // 'farmer' or 'agronomist'
+      })
+
+      setStatusMessage('Registration successful! Redirecting to your dashboard...')
+    } catch (error) {
+      console.error(error)
+      setIsError(true)
+
+      if (error.code === 'auth/email-already-in-use') {
+        setStatusMessage('This email is already registered.')
+      } else if (error.code === 'auth/invalid-email') {
+        setStatusMessage('Please enter a valid email address.')
+      } else if (error.code === 'auth/weak-password') {
+        setStatusMessage('Please use a stronger password.')
+      } else if (error.code === 'permission-denied') {
+        setStatusMessage('Firestore permission denied. Check your security rules.')
+      } else {
+        setStatusMessage(error.message || 'Registration failed.')
+      }
+      setLoading(false)
+    }
   }
 
   return (
@@ -50,26 +99,26 @@ function Register() {
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-10 py-4 sm:py-6 lg:py-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch">
           {/* Left / Top Hero Banner Card */}
-         <section className="lg:col-span-7 relative overflow-hidden rounded-2xl bg-[#193824] text-white min-h-[260px] sm:min-h-[320px] lg:min-h-[560px] flex flex-col justify-between p-6 sm:p-8 lg:p-11 shadow-sm">
-  <img
-    src={IMG}
-    alt="Aerial view of irrigated agricultural field rows"
-    className="absolute inset-0 w-full h-full object-cover contrast-105 pointer-events-none"
-  />
-  <div
-    aria-hidden="true"
-    className="absolute inset-0 bg-gradient-to-b from-[#173522]/60 via-[#183823]/40 to-[#122b1b]/80 pointer-events-none"
-  />
+          <section className="lg:col-span-7 relative overflow-hidden rounded-2xl bg-[#193824] text-white min-h-[260px] sm:min-h-[320px] lg:min-h-[560px] flex flex-col justify-between p-6 sm:p-8 lg:p-11 shadow-sm">
+            <img
+              src={IMG}
+              alt="Aerial view of irrigated agricultural field rows"
+              className="absolute inset-0 w-full h-full object-cover contrast-105 pointer-events-none"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-b from-[#173522]/60 via-[#183823]/40 to-[#122b1b]/80 pointer-events-none"
+            />
 
-  <div className="relative z-10 max-w-lg space-y-3 pt-10 lg:pt-0">
-    <h1 className="text-2xl sm:text-3xl lg:text-[42px] font-extrabold tracking-tight leading-[1.12] text-white">
-      Autonomous Precision Agriculture at Scale
-    </h1>
-    <p className="text-xs sm:text-sm leading-relaxed text-emerald-50/90 max-w-md">
-      Empowering 45,000+ growers across 35 countries with real-time sensor meshes, predictive microclimate alerts, and AI-driven yield optimization.
-    </p>
-  </div>
-</section>
+            <div className="relative z-10 max-w-lg space-y-3 pt-10 lg:pt-0">
+              <h1 className="text-2xl sm:text-3xl lg:text-[42px] font-extrabold tracking-tight leading-[1.12] text-white">
+                Autonomous Precision Agriculture at Scale
+              </h1>
+              <p className="text-xs sm:text-sm leading-relaxed text-emerald-50/90 max-w-md">
+                Empowering 45,000+ growers across 35 countries with real-time sensor meshes, predictive microclimate alerts, and AI-driven yield optimization.
+              </p>
+            </div>
+          </section>
 
           {/* Right / Bottom Registration Form Card */}
           <section className="lg:col-span-5 bg-white rounded-2xl border border-emerald-900/10 p-6 sm:p-8 lg:p-9 flex flex-col justify-center shadow-sm">
@@ -100,9 +149,8 @@ function Register() {
                       onChange={(e) => setRole(e.target.value)}
                       className="w-full appearance-none pl-10 pr-9 py-2.5 rounded-xl bg-[#eef9ee] border border-emerald-900/10 text-xs sm:text-sm font-medium text-slate-800 outline-none focus:border-[#157f3d] cursor-pointer"
                     >
-                      <option value="Farmer">Farmer</option>
-                      <option value="Agronomist">Agronomist</option>
-                      <option value="Farm Manager">Farm Manager</option>
+                      <option value="farmer">Farmer</option>
+                      <option value="agronomist">Agronomist</option>
                     </select>
                     <ChevronDown className="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
@@ -282,15 +330,20 @@ function Register() {
                 {/* Submit Button */}
                 <button
                   type="submit"
-                  className="w-full py-3 px-4 rounded-xl bg-[#0b662e] hover:bg-[#085224] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
+                  disabled={loading}
+                  className="w-full py-3 px-4 rounded-xl bg-[#0b662e] hover:bg-[#085224] disabled:opacity-50 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
                 >
-                  <span>Create Account</span>
+                  <span>{loading ? 'Creating Account...' : 'Create Account'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </form>
 
               {statusMessage && (
-                <p className="text-xs font-medium text-[#0d6e32] text-center">
+                <p
+                  className={`text-xs font-medium text-center ${
+                    isError ? 'text-red-600' : 'text-[#0d6e32]'
+                  }`}
+                >
                   {statusMessage}
                 </p>
               )}
