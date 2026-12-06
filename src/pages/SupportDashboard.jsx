@@ -21,6 +21,7 @@ import {
   updateTicket,
   watchTickets,
 } from '../firebase'
+import AgronomyChat from './AgronomyChat'
 
 function SupportDashboard({user}) {
    const [profile, setProfile] = useState(null)
@@ -366,6 +367,10 @@ function SupportDashboard({user}) {
             })}
           </div>
         )}
+          <section className="bg-white rounded-xl border border-emerald-900/10 p-5 sm:p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)] space-y-4">
+              <AgronomyChat/>
+
+        </section>
       </div>
     </div>
 
