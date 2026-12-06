@@ -13,12 +13,15 @@ import Register from './pages/Register'
 import FarmerDashboard from './pages/FarmerDashboard'
 import SupportDashboard from './pages/SupportDashboard'
 import CropGuideDetail from './pages/CropGuideDetail'
+import AgronomyChat from './pages/AgronomyChat'
 const ROLES = ['farmer', 'agronomist']
-
+const EXAMPLES = [ {name:'Agronomy',Component:AgronomyChat}]
 function App() {
   const [user, setUser] = useState(null)
   const [role, setRole] = useState(null)
   const [loading, setLoading] = useState(true)
+   const [current, setCurrent] = useState(0)
+  const { Component } = EXAMPLES[current]
 
   useEffect(() => {
     let stopWatchingRole = () => {}
