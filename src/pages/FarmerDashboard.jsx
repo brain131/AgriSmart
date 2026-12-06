@@ -44,7 +44,7 @@ function FarmerDashboard({user}) {
 
   const [tickets, setTickets] = useState([])
   const [loadingTickets, setLoadingTickets] = useState(true)
-
+const [farmerName, setFarmerName] = useState('')
   useEffect(() => {
     if (!user?.uid) return
     getUserProfile(user.uid)
@@ -82,6 +82,7 @@ function FarmerDashboard({user}) {
 
     setSubmittingTicket(true)
     try {
+      const submittedName = farmerName.trim() || displayName
       await addTicket({
         title: issueTitle.trim(),
         location: farmLocation.trim(),
@@ -202,7 +203,7 @@ function FarmerDashboard({user}) {
         {/* Greeting Header */}
         <header className="space-y-1">
           <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
-            Good Morning, {displayName}!
+            Welcome Back , {displayName}!
           </h1>
           <p className="text-xs sm:text-sm text-slate-600">
             Ask AgriSmart AI about your crops or submit a support ticket.
@@ -222,6 +223,22 @@ function FarmerDashboard({user}) {
 
           <form onSubmit={handleTicketSubmit} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+  <label
+    htmlFor="farmer-name"
+    className="block text-xs font-semibold text-slate-800"
+  >
+    Your Name
+  </label>
+  <input
+    id="farmer-name"
+    type="text"
+    value={farmerName}
+    onChange={(e) => setFarmerName(e.target.value)}
+    placeholder="e.g., Brian Obare"
+    className="w-full px-3.5 py-2.5 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#157f3d]"
+  />
+</div>
               <div className="space-y-1.5">
                 <label
                   htmlFor="issue-title"
