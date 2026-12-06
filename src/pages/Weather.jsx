@@ -71,8 +71,214 @@ function getFarmingAdvisory(days = []) {
 }
 
 function Weather() {
+  
   return (
-    <div>Weather</div>
+   <div className="w-full bg-[#eef9ee] text-slate-900">
+      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-8 sm:py-10 lg:py-12 flex items-center justify-center">
+        <div
+          className={`w-full bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-emerald-900/10 ${
+            range === 'current' ? 'max-w-xl' : 'max-w-4xl'
+          }`}
+        >
+          <h1 className="text-lg sm:text-xl font-bold text-center text-slate-900 mb-5">
+            Weather &amp; Farm Timing Forecast
+          </h1>
+
+          {/* Range Tabs */}
+          <div className="flex items-center justify-center gap-2 mb-4">
+            {[
+              { id: 'current', label: 'Current' },
+              { id: 'week', label: '7-Day Week' },
+              { id: 'month', label: '30-Day Month' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setRange(tab.id)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                  range === tab.id
+                    ? 'bg-[#0d6e32] text-white'
+                    : 'bg-[#e6f6e6] text-[#0d6e32] hover:bg-[#d5eed5]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <form onSubmit={fetchWeather} className="flex items-center gap-2.5 mb-5">
+            <div className="relative flex-1">
+              <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                placeholder="Nairobi, Kenya"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                aria-label="Enter city"
+                className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-[#e6f6e6] text-xs sm:text-sm text-slate-800 placeholder:text-slate-500 outline-none focus:ring-2 focus:ring-[#0d6e32]/30"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="bg-[#0d6e32] hover:bg-[#095626] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold px-4 sm:px-5 py-2.5 rounded-lg transition-colors shrink-0 cursor-pointer"
+            >
+              Search
+            </button>
+          </form>
+
+          <div className="flex items-center justify-center gap-1.5 text-xs font-semibold text-[#0d6e32] mb-4">
+            <MapPin className="w-3.5 h-3.5 shrink-0" />
+            <span>{displayedLocation}</span>
+          </div>
+
+          {loading && (
+            <p className="text-center text-xs text-slate-500 py-3">Loading weather...</p>
+          )}
+
+          {error && (
+            <p className="text-red-600 text-xs text-center py-2">{error}</p>
+          )}
+
+          {/* Planting vs Harvesting Decision Banner */}
+          {!loading && advisory && (
+            <div
+              className={`mb-6 rounded-xl p-4 border space-y-3 ${
+                advisory.tone === 'plant'
+                  ? 'bg-emerald-50 border-emerald-300'
+                  : advisory.tone === 'harvest'
+                    ? 'bg-amber-50 border-amber-300'
+                    : advisory.tone === 'warning'
+                      ? 'bg-red-50 border-red-300'
+                      : 'bg-slate-50 border-slate-200'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  {advisory.tone === 'plant' && (
+                    <Sprout className="w-5 h-5 text-[#0d6e32] shrink-0" />
+                  )}
+                  {advisory.tone === 'harvest' && (
+                    <Wheat className="w-5 h-5 text-amber-700 shrink-0" />
+                  )}
+                  {(advisory.tone === 'warning' || advisory.tone === 'neutral') && (
+                    <AlertTriangle className="w-5 h-5 text-slate-700 shrink-0" />
+                  )}
+                  <h2 className="text-sm sm:text-base font-extrabold text-slate-900">
+                    {advisory.status}
+                  </h2>
+                </div>
+
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-slate-800 border border-slate-200">
+                  {advisory.badge}
+                </span>
+              </div>
+
+              <p className="text-xs text-slate-600 leading-relaxed">
+                {advisory.summary}
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <div className="bg-white/90 rounded-lg p-3 border border-slate-200/70">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#0d6e32] flex items-center gap-1">
+                    <Sprout className="w-3.5 h-3.5" />
+                    <span>Planting Outlook</span>
+                  </p>
+                  <p className="text-xs text-slate-700 mt-1">
+                    {advisory.plantingVerdict}
+                  </p>
+                </div>
+
+                <div className="bg-white/90 rounded-lg p-3 border border-slate-200/70">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700 flex items-center gap-1">
+                    <Wheat className="w-3.5 h-3.5" />
+                    <span>Harvesting Outlook</span>
+                  </p>
+                  <p className="text-xs text-slate-700 mt-1">
+                    {advisory.harvestVerdict}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {!loading && range === 'current' && (
+            <div className="text-center">
+              <div className="w-16 h-16 mx-auto rounded-2xl bg-[#e6f6e6] flex items-center justify-center mb-3">
+                <CloudSun className="w-7 h-7 text-[#0d6e32]" />
+              </div>
+
+              <p className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                {displayedTemp}
+              </p>
+
+              <p className="capitalize text-xs sm:text-sm text-slate-500 mt-1">
+                {displayedCondition}
+              </p>
+
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 mt-6">
+                <div className="bg-[#e6f6e6] py-4 px-3 rounded-xl flex flex-col items-center justify-center gap-1">
+                  <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#0d6e32]">
+                    <Droplets className="w-3.5 h-3.5" />
+                    <span>HUMIDITY</span>
+                  </div>
+                  <p className="text-base sm:text-lg font-extrabold text-slate-900">
+                    {displayedHumidity}
+                  </p>
+                </div>
+
+                <div className="bg-[#e6f6e6] py-4 px-3 rounded-xl flex flex-col items-center justify-center gap-1">
+                  <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#0d6e32]">
+                    <Wind className="w-3.5 h-3.5" />
+                    <span>WIND SPEED</span>
+                  </div>
+                  <p className="text-base sm:text-lg font-extrabold text-slate-900">
+                    {displayedWind}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {!loading && range !== 'current' && (
+            <div>
+              {forecastDays.length === 0 ? (
+                <p className="text-center text-xs text-slate-500 py-4">
+                  Click <strong>Search</strong> to load the{' '}
+                  {range === 'week' ? '7-day' : '30-day'} forecast for {displayedLocation}.
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                  {forecastDays.map((day) => (
+                    <div
+                      key={day.datetime}
+                      className="bg-[#e6f6e6] rounded-xl p-3.5 space-y-1.5 border border-emerald-900/5"
+                    >
+                      <p className="text-xs font-bold text-[#0d6e32]">
+                        {day.datetime}
+                      </p>
+                      <p className="text-sm font-extrabold text-slate-900">
+                        {Math.round(day.tempmax)}°C{' '}
+                        <span className="text-xs font-medium text-slate-500">
+                          / {Math.round(day.tempmin)}°C
+                        </span>
+                      </p>
+                      <p className="text-[11px] text-slate-700 line-clamp-2">
+                        {day.conditions}
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        Rain chance: {Math.round(day.precipprob ?? 0)}% · {day.precip ?? 0} mm
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   )
 }
 
