@@ -113,7 +113,7 @@ function AgronomyChat({ initialPrompt = '' }) {
       {/* Scrollable Chat History */}
       <div
         ref={chatRef}
-        className="h-72 overflow-y-auto rounded-xl bg-[#f6fbf6] border border-emerald-900/10 p-4 space-y-3"
+        className="h-30 overflow-y-auto rounded-xl bg-[#f6fbf6] border border-emerald-900/10 p-4 space-y-3"
       >
         {messages.length === 0 && !loading && (
           <p className="text-xs text-slate-400">
