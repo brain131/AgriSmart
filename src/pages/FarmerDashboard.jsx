@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+
 import {
   Home,
   Sprout,
@@ -9,7 +10,7 @@ import {
   LogOut,
   Gauge,
   Send,
-  Bot,
+
   CheckCircle2,
   Clock,
   Trash2,
@@ -19,6 +20,7 @@ import {
   getUserProfile,
   logoutUser,
   watchTickets,
+  deleteTicket,
 } from '../firebase'
 const CROP_CATEGORIES = [
   'Maize',
@@ -138,13 +140,17 @@ const [farmerName, setFarmerName] = useState('')
     }
   }
   const handleDeleteTicket = async (ticketId) => {
-  // Optional: call your backend/DB delete endpoint first, e.g.:
-  // await fetch(`/api/tickets/${ticketId}`, { method: 'DELETE' });
-
-  setTickets((prevTickets) =>
-    prevTickets.filter((ticket) => ticket.id !== ticketId)
-  );
-};
+    setTicketError('')
+    try {
+      await deleteTicket(ticketId)
+      setTickets((prevTickets) =>
+        prevTickets.filter((ticket) => ticket.id !== ticketId)
+      )
+    } catch (err) {
+      console.error('Failed to delete ticket:', err)
+      setTicketError(err?.message || 'Could not delete ticket.')
+    }
+  }
   return (
 <div className="w-full min-h-[calc(100vh-4rem)] bg-[#eaf8ea] text-slate-900 flex flex-col lg:flex-row">
       {/* Left Portal Sidebar */}
