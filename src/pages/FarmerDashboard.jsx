@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-
+import { BookOpen } from 'lucide-react'
 import {
   Home,
   Sprout,
@@ -31,7 +31,7 @@ const CROP_CATEGORIES = [
   'Bulb Onions',
 ]
 import AgronomyChat from './AgronomyChat'
-
+import FarmLedger from '../components/FarmerLedger'
 function FarmerDashboard({user}) {
   const [profile, setProfile] = useState(null)
   const [issueTitle, setIssueTitle] = useState('')
@@ -190,14 +190,21 @@ const [farmerName, setFarmerName] = useState('')
               <Sun className="w-4 h-4 text-slate-500 shrink-0" />
               <span>Weather</span>
             </Link>
-
+             <Link
+  to="/FarmerLedger"
+  className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 whitespace-nowrap"
+>
+  <BookOpen className="w-4 h-4 text-slate-500 shrink-0" />
+  <span>Ledger</span>
+</Link>
             <Link
               to="/FarmerDashboard"
               className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold bg-[#e6f5ea] text-[#157f3d] whitespace-nowrap"
             >
-              <LayoutGrid className="w-4 h-4 text-[#157f3d] shrink-0" />
+              <BookOpen className="w-4 h-4 text-slate-500 shrink-0" />
               <span>Dashboard</span>
             </Link>
+          
           </nav>
         </div>
 

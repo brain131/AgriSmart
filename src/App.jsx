@@ -14,6 +14,7 @@ import FarmerDashboard from './pages/FarmerDashboard'
 import SupportDashboard from './pages/SupportDashboard'
 import CropGuideDetail from './pages/CropGuideDetail'
 import AgronomyChat from './pages/AgronomyChat'
+import FarmLedger from './components/FarmerLedger'
 const ROLES = ['farmer', 'agronomist']
 const EXAMPLES = [ {name:'Agronomy',Component:AgronomyChat}]
 function App() {
@@ -113,6 +114,7 @@ function App() {
             <Route path="/CropGuides" element={<CropGuides />} />
             <Route path="/CropGuides/:cropId" element={<CropGuideDetail />} />
             <Route path="/Register" element={<Register />} />
+            <Route path="/FarmerLedger" element={<FarmLedger/>}></Route>
           </Routes>
         </main>
         <Footer />
