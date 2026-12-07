@@ -12,6 +12,7 @@ import {
   Bot,
   CheckCircle2,
   Clock,
+  Trash2,
 } from 'lucide-react'
 import {
   addTicket,
@@ -136,6 +137,14 @@ const [farmerName, setFarmerName] = useState('')
       console.error('Logout failed:', err)
     }
   }
+  const handleDeleteTicket = async (ticketId) => {
+  // Optional: call your backend/DB delete endpoint first, e.g.:
+  // await fetch(`/api/tickets/${ticketId}`, { method: 'DELETE' });
+
+  setTickets((prevTickets) =>
+    prevTickets.filter((ticket) => ticket.id !== ticketId)
+  );
+};
   return (
 <div className="w-full min-h-[calc(100vh-4rem)] bg-[#eaf8ea] text-slate-900 flex flex-col lg:flex-row">
       {/* Left Portal Sidebar */}
@@ -392,6 +401,15 @@ const [farmerName, setFarmerName] = useState('')
                     )}
                     <span className="capitalize">{ticket.status || 'open'}</span>
                   </span>
+                  <button
+      type="button"
+      onClick={() => handleDeleteTicket(ticket.id)}
+      aria-label={`Delete ticket ${ticket.title}`}
+      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+    >
+      <Trash2 className="w-3.5 h-3.5" />
+      <span>Delete</span>
+    </button>
                 </li>
               ))}
             </ul>
