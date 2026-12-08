@@ -13,6 +13,12 @@ const EXPENSE_CATEGORIES = [
   'Harvesting & Threshing',
   'Storage, Packaging & Transport',
 ]
+const INCOME_CATEGORIES = [
+  'Harvest Sales (Wholesale)',
+  'Harvest Sales (Retail)',
+  'By-products / Residue Sales',
+]
+
 
 function FarmerLedger() {
   return (
