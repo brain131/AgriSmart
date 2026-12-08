@@ -18,9 +18,88 @@ const INCOME_CATEGORIES = [
   'Harvest Sales (Retail)',
   'By-products / Residue Sales',
 ]
+const CROPS = ['Maize', 'Tomatoes', 'Beans', 'Potatoes', 'Avocado', 'Bulb Onions']
+
+function FarmerLedger({ user }) {
+  const storageKey = `agrismart_ledger_simple_${user?.uid || 'guest'}`
+
+  const [entries, setEntries] = useState(() => {
+    try {
+      const saved = localStorage.getItem(storageKey)
+      return saved ? JSON.parse(saved) : []
+    } catch {
+      return []
+    }
+  })
+
+  const [type, setType] = useState('expense')
+  const [category, setCategory] = useState(EXPENSE_CATEGORIES[0])
+  const [crop, setCrop] = useState('Maize')
+  const [description, setDescription] = useState('')
+  const [amount, setAmount] = useState('')
+  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    localStorage.setItem(storageKey, JSON.stringify(entries))
+  }, [entries, storageKey])
+
+  const handleTypeChange = (nextType) => {
+    setType(nextType)
+    setCategory(nextType === 'income' ? INCOME_CATEGORIES[0] : EXPENSE_CATEGORIES[0])
+  }
+
+  const handleAddEntry = (e) => {
+    e.preventDefault()
+    setError('')
+
+    const numericAmount = Number(amount)
+    if (!description.trim()) {
+      setError('Enter a description.')
+      return
+    }
+    if (!numericAmount || numericAmount <= 0) {
+      setError('Enter an amount greater than 0.')
+      return
+    }
+
+    setEntries((prev) => [
+      {
+        id: String(Date.now()),
+        type,
+        category,
+        crop,
+        description: description.trim(),
+        amount: numericAmount,
+        date,
+      },
+      ...prev,
+    ])
+    setDescription('')
+    setAmount('')
+  }
+
+  const handleDeleteEntry = (id) => {
+    setEntries((prev) => prev.filter((item) => item.id !== id))
+  }
+
+  const totalExpenses = entries
+    .filter((item) => item.type === 'expense')
+    .reduce((sum, item) => sum + item.amount, 0)
+
+  const totalHarvestIncome = entries
+    .filter((item) => item.type === 'income')
+    .reduce((sum, item) => sum + item.amount, 0)
+
+  const profitAfterHarvest = totalHarvestIncome - totalExpenses
+
+  const formatKes = (val) => `KES ${Number(val || 0).toLocaleString('en-KE')}`
+
+  const categories = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES
 
 
-function FarmerLedger() {
+
+
   return (
   <section className="bg-white rounded-xl border border-emerald-900/10 p-5 sm:p-6 space-y-5">
       {/* Header */}
@@ -225,7 +304,6 @@ function FarmerLedger() {
 
   )
 }
-
 export default FarmerLedger
 
 
