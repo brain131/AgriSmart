@@ -141,3 +141,44 @@ export const addTicket = (ticket) =>
 export const updateTicket = (id, data) => updateDoc(doc(db, "tickets", id), data);
 
 export const deleteTicket = (id) => deleteDoc(doc(db, "tickets", id));
+export function watchLedgerEntries(uid, callback, onError) {
+  if (!uid) {
+    callback([])
+    return () => {}
+  }
+
+  const q = query(
+    collection(db, "users", uid, "ledgerEntries"),
+    orderBy("createdAt", "desc")
+  )
+
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const items = snapshot.docs.map((docSnap) => ({
+        id: docSnap.id,
+        ...docSnap.data(),
+      }))
+      callback(items)
+    },
+    (error) => {
+      console.error("watchLedgerEntries error:", error)
+      if (onError) onError(error)
+    }
+  )
+}
+
+export async function addLedgerEntry(uid, entryData) {
+  if (!uid) throw new Error("You must be signed in to save ledger entries.")
+
+  return addDoc(collection(db, "users", uid, "ledgerEntries"), {
+    ...entryData,
+    createdAt: serverTimestamp(),
+  })
+}
+
+export async function deleteLedgerEntry(uid, entryId) {
+  if (!uid) throw new Error("You must be signed in to delete ledger entries.")
+
+  return deleteDoc(doc(db, "users", uid, "ledgerEntries", entryId))
+}
