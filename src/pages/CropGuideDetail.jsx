@@ -1,36 +1,40 @@
 // src/pages/CropGuideDetail.jsx
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Calendar, MapPin, CheckCircle2 } from 'lucide-react'
-import { cropGuides } from '../data/cropGuides'
+import {
+  cropGuides as staticCropGuides,
+  getMetricIcon,
+  DEFAULT_CROP_IMAGE,
+} from '../data/cropGuides'
+import { watchCropGuides } from '../firebase'
 
 function CropGuideDetail() {
   const { cropId } = useParams()
-  const crop = cropGuides.find((item) => item.id === cropId)
+  const [remoteGuides, setRemoteGuides] = useState([])
+  const [loading, setLoading] = useState(true)
 
-  if (!crop) {
+  useEffect(() => {
+    const unsubscribe = watchCropGuides((items) => {
+      setRemoteGuides(items)
+      setLoading(false)
+    })
+    return unsubscribe
+  }, [])
+
+  const allGuides = [...remoteGuides, ...staticCropGuides].filter(
+    (item, idx, arr) => arr.findIndex((g) => g.id === item.id) === idx
+  )
+  const crop = allGuides.find((item) => item.id === cropId)
+
+  if (loading && !crop) {
     return (
-      <div className="w-full bg-[#eaf8ea] text-slate-900">
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-12">
-          <div className="bg-white rounded-2xl border border-emerald-900/10 p-8 max-w-xl space-y-4">
-            <h1 className="text-xl font-extrabold text-slate-900">Crop guide not found</h1>
-            <p className="text-xs sm:text-sm text-slate-600">
-              We could not find a guide matching &ldquo;{cropId}&rdquo;.
-            </p>
-            <Link
-              to="/CropGuides"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#157f3d] text-white text-xs font-semibold hover:bg-[#116932] transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Crop Guides</span>
-            </Link>
-          </div>
-        </div>
+      <div className="w-full bg-[#eaf8ea] text-slate-900 px-4 sm:px-8 lg:px-12 py-12">
+        <p className="text-xs sm:text-sm text-slate-600">Loading crop guide...</p>
       </div>
     )
   }
-
-  const MetricIcon = crop.metricIcon
-
+const MetricIcon = getMetricIcon(crop)
   return (
     <div className="w-full bg-[#eaf8ea] text-slate-900">
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-6 pb-12 lg:pt-8 space-y-6">
