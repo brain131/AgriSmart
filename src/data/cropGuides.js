@@ -14,7 +14,22 @@ import maizeImg from '../assets/maize.jpeg'
 import onionImg from '../assets/onion.jpeg'
 import potatoesImg from '../assets/potatoes.jpeg'
 import tomatoesImg from '../assets/tomatoes.jpeg'
+export const METRIC_ICONS = {
+  Droplets,
+  Thermometer,
+  Sprout,
+  Mountain,
+  Award,
+  Layers,
+  
+}
 
+export function getMetricIcon(crop) {
+  if (typeof crop?.metricIcon === 'function') return crop.metricIcon
+  return METRIC_ICONS[crop?.metricIconName] || Sprout
+}
+
+export const DEFAULT_CROP_IMAGE = maizeImg
 export const cropGuides = [
   {
     id: 'maize',
