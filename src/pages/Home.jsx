@@ -80,6 +80,12 @@ function Home() {
             <p className="text-sm leading-relaxed text-slate-600 max-w-md">
               Empowering modern farmers and enterprise agricultural producers with real-time field telemetry, predictive microclimate weather alerts, and autonomous AI crop diagnostics.
             </p>
+            <Link
+    to="/CropGuides"
+    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg  hover:bg-[#14532d] hover:text-white border border-[#14532d]  text-xs sm:text-sm font-bold transition-colors"
+  >
+    <span>Explore Crop Guides</span>
+  </Link>
           </div>
 
           <div className="lg:col-span-6">
@@ -90,6 +96,7 @@ function Home() {
                 className="w-full h-full object-cover"
               />
             </div>
+            
           </div>
         </div>
       </section>
