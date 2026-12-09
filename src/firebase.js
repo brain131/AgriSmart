@@ -34,6 +34,53 @@ const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 
+export async function uploadCropGuideImage(file, userId = "agronomist") {
+  const cloudName =
+    import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || "aq2dowj9";
+  const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
+
+  if (!uploadPreset) {
+    throw new Error("Missing VITE_CLOUDINARY_UPLOAD_PRESET in your .env file.");
+  }
+
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", uploadPreset);
+  formData.append("folder", `agrismart/crop-guides/${userId}`);
+
+  const response = await fetch(
+    `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
+    {
+      method: "POST",
+      body: formData,
+    }
+  );
+
+  const data = await response.json();
+  if (!response.ok || !data.secure_url) {
+    throw new Error(data?.error?.message || "Cloudinary image upload failed.");
+  }
+
+  return data.secure_url;
+}
+
+export async function addCropGuide(guideData) {
+  return addDoc(collection(db, "cropGuides"), {
+    ...guideData,
+    createdAt: serverTimestamp(),
+  });
+}
+
+export function watchCropGuides(callback) {
+  const q = query(collection(db, "cropGuides"), orderBy("createdAt", "desc"));
+  return onSnapshot(q, (snapshot) => {
+    const items = snapshot.docs.map((docSnap) => ({
+      docId: docSnap.id,
+      ...docSnap.data(),
+    }));
+    callback(items);
+  });
+}
 // ---------- Auth ----------
 export const registerUser = (email, password) =>
   createUserWithEmailAndPassword(auth, email, password);
