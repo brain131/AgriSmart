@@ -15,6 +15,7 @@ import SupportDashboard from './pages/SupportDashboard'
 import CropGuideDetail from './pages/CropGuideDetail'
 import AgronomyChat from './pages/AgronomyChat'
 import FarmLedger from './components/FarmerLedger'
+
 const ROLES = ['farmer', 'agronomist']
 const EXAMPLES = [ {name:'Agronomy',Component:AgronomyChat}]
 function App() {
@@ -109,12 +110,13 @@ function App() {
               path="/SupportDashboard"
               element={onlyFor('agronomist', <SupportDashboard user={user} role={role} />)}
             />
-
+     <Route path="/CropGuides/:cropId" element={<CropGuideDetail />} />
             <Route path="*" element={<Navigate to="/" replace />} />
             <Route path="/CropGuides" element={<CropGuides />} />
-            <Route path="/CropGuides/:cropId" element={<CropGuideDetail />} />
+       
             <Route path="/Register" element={<Register />} />
             <Route path="/FarmerLedger" element={<FarmLedger/>}></Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
         <Footer />
