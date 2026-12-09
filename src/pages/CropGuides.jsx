@@ -1,4 +1,3 @@
-import React, { useState } from 'react'
 import {
   Search,
   ArrowRight,
@@ -19,101 +18,30 @@ import maizeImg from '../assets/maize.jpeg'
 import onionImg from '../assets/onion.jpeg'
 import potatoesImg from '../assets/potatoes.jpeg'
 import tomatoesImg from '../assets/tomatoes.jpeg'
+import React, { useEffect, useState } from 'react'
+import {
+  cropGuides as staticCropGuides,
+  getMetricIcon,
+  DEFAULT_CROP_IMAGE,
+} from '../data/cropGuides'
+import { watchCropGuides } from '../firebase'
+
 
 function CropGuides() {
   const [searchQuery, setSearchQuery] = useState('')
   const [assistantQuestion, setAssistantQuestion] = useState('')
   const [submittedNotice, setSubmittedNotice] = useState('')
+  const [remoteGuides, setRemoteGuides] = useState([])
+useEffect(() => {
+    const unsubscribe = watchCropGuides(setRemoteGuides)
+    return unsubscribe
+  }, [])
 
-  const cropGuides = [
-    {
-      id: 'maize',
-      badge: 'Currently Inspected',
-      duration: '120-150 Days',
-      category: 'CEREALS & GRAINS',
-      zone: 'Highland & Medium',
-      title: 'Maize (Mahindi)',
-      varieties: 'H614 / Katumani / SC Duma 43',
-      description:
-        'National food security staple. Optimized for 30-40 bags per acre with high-tilth seedbed preparation.',
-      metricIcon: Droplets,
-      metricText: '600-1200mm',
-      image: maizeImg,
-    },
-    {
-      id: 'tomatoes',
-      badge: '',
-      duration: '75-90 Days',
-      category: 'VEGETABLES',
-      zone: 'Open & Greenhouse',
-      title: 'Tomatoes (Nyanya)',
-      varieties: 'Anna F1 / Rio Grande / Rambo F1',
-      description:
-        'High commercial value vegetable requiring precision stake trellising, nursery hygiene, and preventative...',
-      metricIcon: Thermometer,
-      metricText: '20-27°C',
-      image: tomatoesImg,
-    },
-    {
-      id: 'beans',
-      badge: '',
-      duration: '65-80 Days',
-      category: 'LEGUMES & PULSES',
-      zone: 'Short Rains Ready',
-      title: 'Beans (Maharagwe)',
-      varieties: 'Rosecoco / GLP 2 / Mwitemania',
-      description:
-        'Essential nitrogen-fixing crop for intercropping rotations. Highly responsive to phosphorus fertilizer...',
-      metricIcon: Sprout,
-      metricText: 'Biofix Inoculant',
-      image: beansImg,
-    },
-    {
-      id: 'potatoes',
-      badge: '',
-      duration: '90-120 Days',
-      category: 'TUBERS',
-      zone: 'Nyandarua & Meru',
-      title: 'Potatoes (Viazi Mviringo)',
-      varieties: 'Shangi / Dutch Robijn / Unica',
-      description:
-        'Top highland commercial crop. Requires certified disease-free seed tubers, rigorous earthing up...',
-      metricIcon: Mountain,
-      metricText: '1,600-2,800m',
-      image: potatoesImg,
-    },
-    {
-      id: 'avocado',
-      badge: '',
-      duration: 'Perennial Tree',
-      category: 'EXPORT FRUITS',
-      zone: 'Central & Rift Valley',
-      title: 'Avocado (Parachichi)',
-      varieties: 'Hass Export Grade / Fuerte',
-      description:
-        'Global export powerhouse. Strict adherence to 5m x 5m or 6m x 6m spacing, certified rootstock grafting...',
-      metricIcon: Award,
-      metricText: 'Export Grade A',
-      image: avocadoImg,
-    },
-    {
-      id: 'onions',
-      badge: '',
-      duration: '120-160 Days',
-      category: 'VEGETABLES',
-      zone: 'Kajiado & Naivasha',
-      title: 'Bulb Onions (Kitunguu)',
-      varieties: 'Red Bombay / Red Creole / Jambar F1',
-      description:
-        'Profitable bulb production using precision raised beds, nursery transplant curing, drip fertigation, and...',
-      metricIcon: Layers,
-      metricText: 'Drip Preferred',
-      image: onionImg,
-    },
-  ]
+  const allGuides = [...remoteGuides, ...staticCropGuides].filter(
+    (item, idx, arr) => arr.findIndex((g) => g.id === item.id) === idx
+  )
 
-
-  const filteredGuides = cropGuides.filter((guide) => {
+  const filteredGuides = allGuides.filter((guide) => {
     const query = searchQuery.trim().toLowerCase()
     if (!query) return true
     return (
@@ -185,20 +113,19 @@ function CropGuides() {
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-6">
               {filteredGuides.map((crop) => {
-                const MetricIcon = crop.metricIcon
+                const MetricIcon = getMetricIcon(crop)
                 return (
                   <article
-                    key={crop.id}
+                    key={crop.docId || crop.id}
                     className="bg-white rounded-xl border border-emerald-900/10 overflow-hidden flex flex-col justify-between shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-[#157f3d]/40 transition-colors"
                   >
                     <div>
                       <div className="relative h-44 sm:h-40 w-full bg-slate-100 overflow-hidden">
                         <img
-                          src={crop.image}
+                          src={crop.image || DEFAULT_CROP_IMAGE}
                           alt={crop.title}
                           className="w-full h-full object-cover"
                         />
-
                         {crop.badge && (
                           <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#157f3d] text-white text-[10px] font-semibold shadow-2xs">
                             {crop.badge}
