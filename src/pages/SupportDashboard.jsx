@@ -13,6 +13,9 @@ import {
   Trash2,
   MapPin,
   User,
+  PlusCircle,
+  ImagePlus,
+  X,
 } from 'lucide-react'
 import {
   deleteTicket,
@@ -20,10 +23,53 @@ import {
   logoutUser,
   updateTicket,
   watchTickets,
+  
+} from '../firebase'
+import {
+  addCropGuide,
+  uploadCropGuideImage,
 } from '../firebase'
 import AgronomyChat from './AgronomyChat'
+import { METRIC_ICONS, DEFAULT_CROP_IMAGE } from '../data/cropGuides'
 
+const CROP_CATEGORIES = [
+  'CEREALS & GRAINS',
+  'VEGETABLES',
+  'LEGUMES & PULSES',
+  'TUBERS',
+  'EXPORT FRUITS',
+  'CASH CROPS',
+]
+
+function slugifyCropId(value) {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
 function SupportDashboard({user}) {
+  // Add Crop Guide state
+  const [guideTitle, setGuideTitle] = useState('')
+  const [guideId, setGuideId] = useState('')
+  const [guideCategory, setGuideCategory] = useState(CROP_CATEGORIES[0])
+  const [guideZone, setGuideZone] = useState('')
+  const [guideDuration, setGuideDuration] = useState('')
+  const [guideBadge, setGuideBadge] = useState('')
+  const [guideVarieties, setGuideVarieties] = useState('')
+  const [guideMetricIconName, setGuideMetricIconName] = useState('Droplets')
+  const [guideMetricText, setGuideMetricText] = useState('')
+  const [guideDescription, setGuideDescription] = useState('')
+  const [guideSpacing, setGuideSpacing] = useState('')
+  const [guideSoil, setGuideSoil] = useState('')
+  const [guideStepsText, setGuideStepsText] = useState('')
+  const [guidePhotoFile, setGuidePhotoFile] = useState(null)
+  const [guidePhotoPreview, setGuidePhotoPreview] = useState('')
+  const [savingGuide, setSavingGuide] = useState(false)
+  const [guideNotice, setGuideNotice] = useState('')
+  const [guideError, setGuideError] = useState('')
+
+
    const [profile, setProfile] = useState(null)
   const [tickets, setTickets] = useState([])
   const [loading, setLoading] = useState(true)
@@ -130,7 +176,96 @@ function SupportDashboard({user}) {
       console.error('Logout failed:', err)
     }
   }
+const handleGuideTitleChange = (val) => {
+    setGuideTitle(val)
+    setGuideId(slugifyCropId(val))
+  }
 
+  const handleGuidePhotoChange = (e) => {
+    const file = e.target.files?.[0]
+    setGuideError('')
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      setGuideError('Please select a valid image file.')
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setGuideError('Image must be 5 MB or smaller.')
+      return
+    }
+    setGuidePhotoFile(file)
+    setGuidePhotoPreview(URL.createObjectURL(file))
+  }
+
+  const clearGuidePhoto = () => {
+    if (guidePhotoPreview) URL.revokeObjectURL(guidePhotoPreview)
+    setGuidePhotoFile(null)
+    setGuidePhotoPreview('')
+  }
+
+  const handleCreateCropGuide = async (e) => {
+    e.preventDefault()
+    setGuideNotice('')
+    setGuideError('')
+
+    const finalId = slugifyCropId(guideId || guideTitle)
+    if (!guideTitle.trim() || !finalId || !guideDescription.trim()) {
+      setGuideError('Please enter Crop Title and Description.')
+      return
+    }
+
+    const steps = guideStepsText
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+
+    setSavingGuide(true)
+    try {
+      let imageUrl = DEFAULT_CROP_IMAGE
+      if (guidePhotoFile) {
+        imageUrl = await uploadCropGuideImage(guidePhotoFile, user?.uid || 'agronomist')
+      }
+
+      await addCropGuide({
+        id: finalId,
+        title: guideTitle.trim(),
+        category: guideCategory,
+        zone: guideZone.trim() || 'All Agro-Ecological Zones',
+        duration: guideDuration.trim() || '90-120 Days',
+        badge: guideBadge.trim(),
+        varieties: guideVarieties.trim() || 'Certified local varieties',
+        description: guideDescription.trim(),
+        metricIconName: guideMetricIconName,
+        metricText: guideMetricText.trim() || 'Standard Care',
+        image: imageUrl,
+        spacing: guideSpacing.trim() || 'Follow standard extension row spacing',
+        soil: guideSoil.trim() || 'Well-drained fertile loam (pH 5.5 - 6.8)',
+        steps:
+          steps.length > 0
+            ? steps
+            : ['Prepare a clean seedbed and plant certified seed at the onset of rains.'],
+        authorName: displayName,
+      })
+
+      setGuideTitle('')
+      setGuideId('')
+      setGuideZone('')
+      setGuideDuration('')
+      setGuideBadge('')
+      setGuideVarieties('')
+      setGuideMetricText('')
+      setGuideDescription('')
+      setGuideSpacing('')
+      setGuideSoil('')
+      setGuideStepsText('')
+      clearGuidePhoto()
+      setGuideNotice(`Published "${guideTitle.trim()}" to Crop Guides.`)
+    } catch (err) {
+      setGuideError(err?.message || 'Could not publish crop guide.')
+    } finally {
+      setSavingGuide(false)
+    }
+  }
 
   return (
    <div className="w-full min-h-[calc(100vh-4rem)] bg-[#eaf8ea] text-slate-900 flex flex-col lg:flex-row">
@@ -367,6 +502,190 @@ function SupportDashboard({user}) {
             })}
           </div>
         )}
+{/* Add Crop Guide Form */}
+        <section className="bg-white rounded-xl border border-emerald-900/10 p-5 sm:p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)] space-y-4">
+          <div className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-lg bg-[#e6f5ea] text-[#157f3d] flex items-center justify-center shrink-0">
+              <Sprout className="w-4 h-4" />
+            </span>
+            <div>
+              <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                Add New Crop Guide
+              </h2>
+              <p className="text-xs text-slate-500">
+                Add spacing, soil pH, varieties, and field management steps for Crop Guides and Crop Details.
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleCreateCropGuide} className="space-y-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input
+                type="text"
+                value={guideTitle}
+                onChange={(e) => handleGuideTitleChange(e.target.value)}
+                placeholder="Crop Title (e.g., Sukuma Wiki / Kale)"
+                className="px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#157f3d]"
+              />
+              <input
+                type="text"
+                value={guideId}
+                onChange={(e) => setGuideId(slugifyCropId(e.target.value))}
+                placeholder="URL Slug (e.g., sukuma-wiki)"
+                className="px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#157f3d]"
+              />
+              <select
+                value={guideCategory}
+                onChange={(e) => setGuideCategory(e.target.value)}
+                className="px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#157f3d]"
+              >
+                {CROP_CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input
+                type="text"
+                value={guideZone}
+                onChange={(e) => setGuideZone(e.target.value)}
+                placeholder="Zone (e.g., Central & Rift Valley)"
+                className="px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#157f3d]"
+              />
+              <input
+                type="text"
+                value={guideDuration}
+                onChange={(e) => setGuideDuration(e.target.value)}
+                placeholder="Duration (e.g., 45-60 Days)"
+                className="px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#157f3d]"
+              />
+              <input
+                type="text"
+                value={guideBadge}
+                onChange={(e) => setGuideBadge(e.target.value)}
+                placeholder="Badge (optional, e.g., High Demand)"
+                className="px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#157f3d]"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input
+                type="text"
+                value={guideVarieties}
+                onChange={(e) => setGuideVarieties(e.target.value)}
+                placeholder="Varieties (e.g., Thousand Headed / Collards)"
+                className="px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#157f3d]"
+              />
+              <select
+                value={guideMetricIconName}
+                onChange={(e) => setGuideMetricIconName(e.target.value)}
+                className="px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#157f3d]"
+              >
+                {Object.keys(METRIC_ICONS).map((iconName) => (
+                  <option key={iconName} value={iconName}>
+                    Icon: {iconName}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="text"
+                value={guideMetricText}
+                onChange={(e) => setGuideMetricText(e.target.value)}
+                placeholder="Metric Label (e.g., 500-800mm or 18-24°C)"
+                className="px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#157f3d]"
+              />
+            </div>
+
+            <textarea
+              rows={2}
+              value={guideDescription}
+              onChange={(e) => setGuideDescription(e.target.value)}
+              placeholder="Crop overview description..."
+              className="w-full px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#157f3d]"
+            />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input
+                type="text"
+                value={guideSpacing}
+                onChange={(e) => setGuideSpacing(e.target.value)}
+                placeholder="Spacing & Planting (e.g., 60cm between rows x 45cm between plants)"
+                className="px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#157f3d]"
+              />
+              <input
+                type="text"
+                value={guideSoil}
+                onChange={(e) => setGuideSoil(e.target.value)}
+                placeholder="Soil & pH Requirement (e.g., Well-drained loam, pH 6.0 - 6.8)"
+                className="px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#157f3d]"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold text-slate-700">
+                Field Management Steps (one step per line)
+              </label>
+              <textarea
+                rows={4}
+                value={guideStepsText}
+                onChange={(e) => setGuideStepsText(e.target.value)}
+                placeholder={`Prepare a fine seedbed with well-decomposed manure.\nTransplant vigorous seedlings at 4 weeks old.\nTop-dress with CAN 3 weeks after transplanting.\nHarvest lower mature leaves weekly.`}
+                className="w-full px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#157f3d]"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="guide-photo"
+                className="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-lg bg-[#f6fbf6] border border-dashed border-emerald-900/25 text-xs font-semibold text-[#157f3d] hover:bg-[#eaf8ea] cursor-pointer"
+              >
+                <ImagePlus className="w-4 h-4 shrink-0" />
+                <span>{guidePhotoFile ? guidePhotoFile.name : 'Upload crop cover photo (optional)'}</span>
+              </label>
+              <input
+                id="guide-photo"
+                type="file"
+                accept="image/*"
+                onChange={handleGuidePhotoChange}
+                className="sr-only"
+              />
+              {guidePhotoPreview && (
+                <div className="relative inline-block mt-1">
+                  <img
+                    src={guidePhotoPreview}
+                    alt="Crop guide cover preview"
+                    className="h-28 w-auto rounded-lg border border-emerald-900/15 object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={clearGuidePhoto}
+                    aria-label="Remove crop photo"
+                    className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center shadow cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {guideError && <p className="text-xs font-medium text-red-600">{guideError}</p>}
+            {guideNotice && <p className="text-xs font-medium text-[#157f3d]">{guideNotice}</p>}
+
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={savingGuide}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0d6e32] hover:bg-[#095626] disabled:opacity-60 text-white text-xs font-semibold shrink-0 transition-colors cursor-pointer"
+              >
+                <PlusCircle className="w-4 h-4" />
+                <span>{savingGuide ? 'Publishing...' : 'Publish Crop Guide'}</span>
+              </button>
+            </div>
+          </form>
+        </section>  
           <section className="bg-white rounded-xl border border-emerald-900/10 p-5 sm:p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)] space-y-4">
               <AgronomyChat/>
 
