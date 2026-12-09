@@ -1,7 +1,12 @@
-import React from 'react'
-import { useEffect, useState } from 'react'
-import { Coins, Plus, Trash2 } from 'lucide-react'
 
+import React,{ useEffect, useState } from 'react'
+import { Coins, Plus, Trash2 } from 'lucide-react'
+import {
+  watchLedgerEntries,
+  addLedgerEntry,
+  deleteLedgerEntry,
+  getErrorMessage,
+} from '../firebase'
 const EXPENSE_CATEGORIES = [
   'Land Prep & Ploughing',
   'Seeds & Seedlings',
@@ -21,16 +26,10 @@ const INCOME_CATEGORIES = [
 const CROPS = ['Maize', 'Tomatoes', 'Beans', 'Potatoes', 'Avocado', 'Bulb Onions']
 
 function FarmerLedger({ user }) {
-  const storageKey = `agrismart_ledger_simple_${user?.uid || 'guest'}`
 
-  const [entries, setEntries] = useState(() => {
-    try {
-      const saved = localStorage.getItem(storageKey)
-      return saved ? JSON.parse(saved) : []
-    } catch {
-      return []
-    }
-  })
+const [entries, setEntries] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
 
   const [type, setType] = useState('expense')
   const [category, setCategory] = useState(EXPENSE_CATEGORIES[0])
@@ -41,9 +40,27 @@ function FarmerLedger({ user }) {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    localStorage.setItem(storageKey, JSON.stringify(entries))
-  }, [entries, storageKey])
+    if (!user?.uid) {
+      setEntries([])
+      setLoading(false)
+      return
+    }
 
+    setLoading(true)
+    const unsubscribe = watchLedgerEntries(
+      user.uid,
+      (items) => {
+        setEntries(items)
+        setLoading(false)
+      },
+      (err) => {
+        setError(getErrorMessage(err))
+        setLoading(false)
+      }
+    )
+
+    return unsubscribe
+  }, [user?.uid])
   const handleTypeChange = (nextType) => {
     setType(nextType)
     setCategory(nextType === 'income' ? INCOME_CATEGORIES[0] : EXPENSE_CATEGORIES[0])
