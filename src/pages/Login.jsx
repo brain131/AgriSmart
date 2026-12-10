@@ -96,7 +96,7 @@ function Login() {
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="operator@greenvalleyfarms.com"
+                      placeholder="smartfarm45@gmail.com"
                       required
                       className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#eef9ee] border border-emerald-900/10 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#157f3d]"
                     />
