@@ -19,7 +19,6 @@ import IMG from '../assets/Login.jpeg'
 import { registerUser, saveUserProfile } from '../firebase'
 
 function Register() {
-  const [role, setRole] = useState('farmer')
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
@@ -71,7 +70,7 @@ function Register() {
         fullName: fullName.trim(),
         email: email.trim(),
         phone: phone.trim(),
-        role, // 'farmer' or 'agronomist'
+        role: 'farmer',
       })
 
       setStatusMessage('Registration successful! Redirecting to your dashboard...')
@@ -133,36 +132,14 @@ function Register() {
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-3.5">
-                {/* Account Role */}
-                <div className="space-y-1">
-                  <label
-                    htmlFor="register-role"
-                    className="block text-[11px] font-bold text-slate-700"
-                  >
-                    Account Role
-                  </label>
-                  <div className="relative">
-                    <IdCard className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <select
-                      id="register-role"
-                      value={role}
-                      onChange={(e) => setRole(e.target.value)}
-                      className="w-full appearance-none pl-10 pr-9 py-2.5 rounded-xl bg-[#eef9ee] border border-emerald-900/10 text-xs sm:text-sm font-medium text-slate-800 outline-none focus:border-[#157f3d] cursor-pointer"
-                    >
-                      <option value="farmer">Farmer</option>
-                      <option value="agronomist">Agronomist</option>
-                    </select>
-                    <ChevronDown className="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  </div>
-                </div>
-
+              
                 {/* Full Name / Agronomist Name */}
                 <div className="space-y-1">
                   <label
                     htmlFor="register-name"
                     className="block text-[11px] font-bold text-slate-700"
                   >
-                    Full Name / Agronomist Name
+                    Full Name
                   </label>
                   <div className="relative">
                     <User className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
