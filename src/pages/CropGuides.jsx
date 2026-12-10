@@ -1,23 +1,10 @@
 import {
   Search,
   ArrowRight,
-  Droplets,
-  Thermometer,
-  Sprout,
-  Mountain,
-  Award,
-  Layers,
-  MessageSquare,
-  Play,
+
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { cropGuides } from '../data/cropGuides'
-import avocadoImg from '../assets/avocado.jpeg'
-import beansImg from '../assets/beans.jpeg'
-import maizeImg from '../assets/maize.jpeg'
-import onionImg from '../assets/onion.jpeg'
-import potatoesImg from '../assets/potatoes.jpeg'
-import tomatoesImg from '../assets/tomatoes.jpeg'
+
 import React, { useEffect, useState } from 'react'
 import {
   cropGuides as staticCropGuides,
